@@ -3,7 +3,7 @@ import { p2pSocket } from './p2p.js';
 const ERR = { taken: '이미 쓰는 번호예요. 다시 시도해 주세요.', none: '그 번호의 방이 없어요. 번호를 다시 확인해 주세요.', full: '방이 가득 찼어요.', kick: '방장이 방에서 내보냈어요.', bad: '입장하지 못했어요. 새로고침한 뒤 다시 시도해 주세요.', moved: '다른 탭에서 같은 방에 들어가서 이 탭의 연결을 끊었어요.', lost: '방과 연결이 끊겼어요. 다시 들어와 주세요.', server: '방에 연결하지 못했어요. 잠시 뒤 다시 해 보고, 학교나 회사 인터넷이면 다른 인터넷으로 바꿔 보세요.', closed: '방장이 방을 닫았어요.' };
 const HZ = 20;
 // 방 서버(Cloudflare Worker)가 있으면 그쪽을 씀. GitHub Pages에서도 쓰려면 wss://... 주소를 여기에 넣음
-const ROOM_URL = '';
+const ROOM_URL = 'wss://f1-monza.kxjihn.workers.dev';
 const base = () => globalThis.F1_ROOM_URL || (location.hostname.endsWith('.github.io') ? ROOM_URL : location.protocol.startsWith('http') ? location.origin.replace(/^http/, 'ws') : '');
 export function makeConn(on) {
   let ws = null, room = null, me = 0, cfg = null, off = 0, best = 1e9, hi = null, tries = 0, tm = 0, pt = 0, live = false, sentT = -1, n = 0, rtt = 0;
