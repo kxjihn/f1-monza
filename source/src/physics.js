@@ -20,7 +20,7 @@ const TC = [{ tcs: 1.8, pedal: 6, ease: .1 }, { tcs: 1.12, pedal: 6.5, ease: .15
 const ST = [[0, 0], [.2, 0], [.45, .12], [.72, .25]], BK = [0, .35, .7, 0]; // 조향 보조가 섞이는 비율(키를 뗐을 때, 누를 때), 제동 보조 세기
 export function addPhysics(X) {
   const { S, T, opt, prof } = X, free = (...a) => X.free(...a), settle = (...a) => X.settle(...a), collide = (...a) => X.collide(...a);
-  const loc = {}, wl = {}, lv = aidsOf(opt), aid = { ...SC[lv.sc], ...TC[lv.tc], brk: 1.05, bias: .59 }, pro = lv.sc < 2; X.aids = S.aids = lv;
+  const loc = {}, wl = {}; let lv, aid, pro; const setAids = o => { lv = aidsOf(o); aid = { ...SC[lv.sc], ...TC[lv.tc], brk: 1.05, bias: .59 }; pro = lv.sc < 2; X.aids = S.aids = lv; }; setAids(opt); S.setAids = setAids; // 레이스 중에도 보조를 바꿀 수 있음
   const mkWheels = c => { c.wh = [0, 1, 2, 3].map(() => ({ load: 2000, sr: 0, sa: 0, use: 0, curb: 0, temp: 70, w: c.vx / R, fx: 0, fy: 0, susp: .01, h: 0, sx: 0, sy: 0, surf: 0, hint: c.hint })); c.bz = .012; c.bzv = c.br = c.brv = c.bp = c.bpv = 0; };
   // 연석의 높이와 요철, 잔디의 울퉁불퉁함
   const at = (k, v) => Math.min(1, 45 / (k * Math.max(1, v))); // 빠를수록 잔 요철은 타이어가 흡수함

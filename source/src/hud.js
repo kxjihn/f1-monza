@@ -55,4 +55,15 @@ export function makeMenu(ui, O, cb) {
   const draw = () => { rs.innerHTML = ''; for (const [k, l, o] of R) { if (O.mode === 'free' && ['laps', 'grid', 'diff'].includes(k)) continue; const r = E(`<div class="row"><span>${l}</span><div class="op" role="group" aria-label="${l}"></div></div>`); for (const [v, t] of o) { const b = E(`<button class="${O[k] === v ? 'on' : ''}" aria-pressed="${O[k] === v}">${t}</button>`); b.onclick = () => { O[k] = v; if (k === 'assist') O.aids = aidsOf(O); if (k === 'wet') O.comp = v === true ? 'I' : 'M'; cb.change(k); draw(); }; r.lastChild.append(b); } rs.append(r); if (k === 'assist') aids(r); } m.querySelector('.go').textContent = O.mode === 'race' ? '레이스 시작' : '주행 시작'; m.querySelector('.sub').textContent = 'Ferrari, 5.79km. 팀과 서킷은 차례로 늘릴 예정이에요.'; };
   draw(); m.querySelector('.go').onclick = cb.start; m.querySelector('.fs').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); return { el: m, draw, show(v) { m.classList.toggle('hide', !v); } };
 }
+export function makeAids(O, change) {
+  const el = E('<div></div>'); let open = false;
+  const row = (box, l, h, o, cur, f) => { const q = E(`<div class="row"><span>${l}</span><div class="op" role="group" aria-label="${l}"></div></div>`); o.forEach(([v, n]) => { const b = E(`<button class="${cur === v ? 'on' : ''}" aria-pressed="${cur === v}">${n}</button>`); b.onclick = () => { f(v); draw(); }; q.lastChild.append(b); }); if (h) q.lastChild.append(E(`<small>${h}</small>`)); box.append(q); return q; };
+  function draw() {
+    el.innerHTML = ''; const A = aidsOf(O), top = row(el, '주행 보조', '', Object.entries(PRESET).map(([k, v]) => [k, v[0]]), O.assist, v => { O.assist = v; O.aids = aidsOf(O); change('aids'); }), t = E(`<button class="dt" aria-expanded="${open}">세부 설정 ${open ? '닫기' : '열기'}</button>`), box = E('<div class="ad"></div>'); t.onclick = () => { open = !open; draw(); }; top.lastChild.append(t);
+    box.append(E(`<p>${O.assist === 'custom' ? '직접 설정: 아래에서 고른 값으로 달려요.' : PRESET[O.assist][0] + ': ' + PRESET[O.assist][2]}</p>`)); el.append(box); if (!open) return;
+    for (const [k, l, n, h] of AIDS) row(box, l, h, n.map((x, i) => [i, x]), A[k], v => { O.aids = { ...A, [k]: v }; O.assist = Object.keys(PRESET).find(p => Object.entries(PRESET[p][1]).every(([a, b]) => O.aids[a] === b)) || 'custom'; change('aids'); });
+    row(box, '레이싱 라인', '', [[true, '켬'], [false, '끔']], O.line, v => { O.line = v; change('line'); }); row(box, '변속', '', [[false, '자동'], [true, '수동 (Q, E)']], O.manual, v => { O.manual = v; change('manual'); });
+  }
+  draw(); return { el, draw };
+}
 export function modal(ui, html, acts) { const m = E(`<div class="mod"><div>${html}<div class="act"></div></div></div>`), a = m.querySelector('.act'); acts.forEach(([t, f], i) => { const b = E(`<button class="${i ? 'gh' : 'go'}">${t}</button>`); b.onclick = () => { if (f() !== false) m.remove(); }; a.append(b); }); ui.append(m); a.firstChild.focus({ preventScroll: true }); return m; }
