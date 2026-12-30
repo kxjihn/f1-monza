@@ -4,7 +4,9 @@
 Formula 1, FIA, 각 팀·서킷과 관계가 없으며 해당 이름과 상표는 각 권리자의 것입니다.
 
 ## 조작
-게임 안 안내를 따라 주세요. 친구와 함께 달리기: 방장이 새 방을 만들고 6자리 번호를 알려 주면 친구가 그 번호로 들어옵니다. 방은 방장 브라우저에서 돌아가므로 방장은 탭을 열어 두고 화면에 띄워 두세요. 서로를 찾을 때는 공개 PeerJS 서버를 쓰며, 일부 학교·회사 인터넷에서는 연결이 안 될 수 있습니다.
+게임 안 안내를 따라 주세요. 친구와 함께 달리기: 새 방을 만들고 6자리 번호를 알려 주면 친구가 그 번호로 들어옵니다. Cloudflare Worker 주소에서는 방 서버를 쓰고, 서버가 없는 곳에서는 브라우저 직접 연결(PeerJS)을 시도합니다. 직접 연결은 네트워크에 따라 실패할 수 있습니다.
+
+Cloudflare 빌드 설정: Root directory `source`, Build `npm run build:site`, Deploy `npx wrangler deploy -c server/wrangler.jsonc`
 
 ## 출처와 라이선스
 - 트랙 중심선·폭·레이싱 라인: [TUMFTM/racetrack-database](https://github.com/TUMFTM/racetrack-database) (LGPL-3.0, `source/tum_LICENSE`, `source/GPL-3.0.txt`). 변환 방법은 `source/tools/track.py`, 결과는 `source/src/monza.json`.

@@ -2,14 +2,17 @@ import { p2pSocket } from './p2p.js';
 // 방 서버와의 연결: 입장, 재접속, 시계 맞추기, 주행 데이터 송수신
 const ERR = { taken: '이미 쓰는 번호예요. 다시 시도해 주세요.', none: '그 번호의 방이 없어요. 번호를 다시 확인해 주세요.', full: '방이 가득 찼어요.', kick: '방장이 방에서 내보냈어요.', bad: '입장하지 못했어요. 새로고침한 뒤 다시 시도해 주세요.', moved: '다른 탭에서 같은 방에 들어가서 이 탭의 연결을 끊었어요.', lost: '방과 연결이 끊겼어요. 다시 들어와 주세요.', server: '방에 연결하지 못했어요. 잠시 뒤 다시 해 보고, 학교나 회사 인터넷이면 다른 인터넷으로 바꿔 보세요.', closed: '방장이 방을 닫았어요.' };
 const HZ = 20;
+// 방 서버(Cloudflare Worker)가 있으면 그쪽을 씀. GitHub Pages에서도 쓰려면 wss://... 주소를 여기에 넣음
+const ROOM_URL = '';
+const base = () => globalThis.F1_ROOM_URL || (location.hostname.endsWith('.github.io') ? ROOM_URL : location.protocol.startsWith('http') ? location.origin.replace(/^http/, 'ws') : '');
 export function makeConn(on) {
   let ws = null, room = null, me = 0, cfg = null, off = 0, best = 1e9, hi = null, tries = 0, tm = 0, pt = 0, live = false, sentT = -1, n = 0, rtt = 0;
   let tok; try { tok = sessionStorage.getItem('f1tok'); } catch { } if (!tok) { tok = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join(''); try { sessionStorage.setItem('f1tok', tok); } catch { } }
   const send = o => { if (ws?.readyState === 1) ws.send(JSON.stringify(o)); }, clock = () => performance.now() + off, ping = () => send({ t: 'ping', c: performance.now() });
   function end(k) { clearInterval(pt); clearTimeout(tm); const w = ws; ws = null; try { w?.close(); } catch { } const was = room; room = cfg = null; me = 0; live = false; on.end(k ? ERR[k] || ERR.server : '', !!was); }
   function open() {
-    // F1_ROOM_URL은 시험용 서버 (server/node.js)
-    const u = globalThis.F1_ROOM_URL; let w; try { w = u ? new WebSocket(`${u}/room/${hi.code}`) : p2pSocket(hi.code, hi.make, !!room); } catch { return end('server'); } ws = w; w.binaryType = 'arraybuffer'; best = 1e9;
+    // 방 서버가 없으면 브라우저끼리 직접 연결(p2p.js)
+    const u = base(); let w; try { w = u ? new WebSocket(`${u}/room/${hi.code}`) : p2pSocket(hi.code, hi.make, !!room); } catch { return end('server'); } ws = w; w.binaryType = 'arraybuffer'; best = 1e9;
     w.onopen = () => { w.send(JSON.stringify({ t: 'hi', tok, name: hi.name, drv: hi.drv, alt: hi.alt, make: hi.make && !room })); };
     w.onmessage = e => {
       if (w !== ws) return; if (typeof e.data !== 'string') return on.data(e.data); let d; try { d = JSON.parse(e.data); } catch { return; }
