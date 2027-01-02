@@ -10,7 +10,7 @@ export function makeRadio(ui, T, au) {
   const pick = () => { const v = sy?.getVoices().filter(v => /^ko/i.test(v.lang)) || []; vo = v.find(v => /natural|online/i.test(v.name)) || v.find(v => /google/i.test(v.name)) || v[0] || null; }; if (sy) { pick(); sy.addEventListener?.('voiceschanged', pick); }
   const hush = () => { if (talking) { sy.cancel(); talking = false; } }, muted = () => !voice || au?.muted;
   setInterval(() => { if (talking && (performance.now() - beat > 600 || muted())) hush(); }, 250); // 일시정지나 메뉴로 나가면 말을 멈춤
-  addEventListener('keydown', e => { if (e.code !== 'KeyJ' || e.repeat || !S || hud.classList.contains('hide') || document.querySelector('.mod')) return; voice = !voice; try { localStorage.setItem('f1radio', voice ? '1' : '0'); } catch { } if (!voice) hush(); q = []; show(voice ? '무전 음성을 켰어요.' : '무전 음성을 껐어요. 자막은 계속 나와요.', 1, performance.now()); });
+  addEventListener('keydown', e => { if (e.code !== 'KeyJ' || e.repeat || !S || h.parentNode.classList.contains('hide') || document.querySelector('.mod')) return; voice = !voice; try { localStorage.setItem('f1radio', voice ? '1' : '0'); } catch { } if (!voice) hush(); q = []; show(voice ? '무전 음성을 켰어요.' : '무전 음성을 껐어요. 자막은 계속 나와요.', 1, performance.now()); });
   // 표시 시간: 글자 수에 맞추고, 급한 말은 짧게. 음성이 아직 끝나지 않았으면 조금 더 보여 줌
   const durOf = (t, pr) => pr > 2 ? Math.min(6000, Math.max(1900, 900 + t.length * 82)) : Math.min(7500, Math.max(2300, 1100 + t.length * 98));
   function show(t, pr, now) {

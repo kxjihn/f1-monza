@@ -38,7 +38,7 @@ html.touch .mod>div{padding:16px 18px;max-height:94dvh;touch-action:pan-y}html.t
 /* 주행 화면 */
 html.touch #hud{left:env(safe-area-inset-left);right:env(safe-area-inset-right)}
 html.touch #tw{left:8px;top:6px;width:132px}html.touch #tw ol{display:none}html.touch #tw .hd{font-size:16px;padding:5px 9px;border:0}
-html.touch #wx{left:8px;top:40px;font-size:11px;padding:3px 8px;gap:6px}html.touch #wx b{font-size:12px}
+html.touch #wx{left:8px;top:40px;font-size:11px;padding:3px 8px;gap:6px}html.touch #wx b{font-size:12px}html.touch #tl{left:8px;top:66px;font-size:11px;padding:3px 8px;gap:1px}html.touch #tl b,html.touch #tl strong{font-size:12px}
 html.touch #mp{left:8px;right:auto;top:66px;width:82px;height:91px}
 html.touch #ty{left:8px;top:162px;bottom:auto;width:212px;transform:scale(.55);transform-origin:0 0;padding:9px 12px}html.touch #ty .gu{display:none}
 html.touch #tm{right:8px;top:6px;min-width:128px;padding:5px 9px}html.touch #tm .c{font-size:22px}html.touch #tm dl{font-size:12px;margin-top:2px;gap:0 8px}html.touch #tm dt{font-size:10px}html.touch #tm dl dt:nth-of-type(3),html.touch #tm dl dd:nth-of-type(3),html.touch #tm .se{display:none}

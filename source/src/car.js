@@ -71,13 +71,15 @@ export function makeCar(team, num, { hi = true, helmet = '#ffe600' } = {}) {
   }
   const bl = new THREE.Mesh(blobG, M.blob); bl.position.y = .012; bl.renderOrder = 2; root.add(bl);
   root.traverse(o => { if (o !== bl) o.layers.enable(1); });
+  const small = [he, vz, ...body.children.filter(o => o.material === suitM)];
   const api = { root, body, wheels, sw, bl, fwG, ff, rf, he, vz, lm, pm,
     tyre(k) { wheels.forEach(w => w.W.comp(k)); api.wet(k === 'I' || k === 'W'); },
     wet(on) { pm.clearcoatNormalScale.setScalar(on ? .42 : 0); pm.clearcoatRoughness = on ? .09 : .045; }, // 차체 물방울
     dash(gear, kmh, bat) { if (sw) screenTex().draw(gear, kmh, bat); }, // 운전대 화면
     light(on) { lm.color.setRGB(on ? 14 : .25, on ? .35 : 0, on ? .2 : 0); },
     aero(t) { rf.rotation.x = .5 * t; ff.rotation.x = .16 * t; },
-    heat(t) { for (const w of wheels) w.glow.material.opacity = t; } };
+    heat(t) { for (const w of wheels) { w.glow.material.opacity = t; w.glow.visible = t > .005; } }, // 안 보이는 브레이크 불빛은 그리지 않음
+    detail(on) { for (const p of small) p.visible = on; } };
   api.tyre('M'); return api;
 }
 const blobG = new THREE.PlaneGeometry(2.7, 6.4).rotateX(-Math.PI / 2);

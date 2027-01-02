@@ -10,7 +10,7 @@ await p.evaluate(`window.run=(sec)=>{let t=window.tt||1e4;window.__nr=1;for(let 
 const shot = async n => { await p.screenshot({ path: `/tmp/mt/${n}-${tag}.png` }); };
 await p.evaluate('run(.1)'); await shot('menu');
 console.log('touch', await p.evaluate(`[document.documentElement.classList.contains('touch'), G.O.q, G.O.assist, G.post.w+'x'+G.post.h]`));
-await p.tap('#menu .go'); await p.evaluate('G.toGrid(); run(6)');
+await p.tap('#home .race'); await shot('setup'); await p.tap('#menu .go'); await p.evaluate('G.toGrid(); run(6)');
 const cdp = await cx.newCDPSession(p);
 const center = async s => { const r = await p.locator(s).boundingBox(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; };
 const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts });

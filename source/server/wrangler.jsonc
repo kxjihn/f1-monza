@@ -4,7 +4,7 @@
   "main": "worker.js",
   "vars": { "PAGES_ORIGIN": "https://kxjihn.github.io" },
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "../dist/site", "binding": "ASSETS", "run_worker_first": ["/room/*"] },
-  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "RaceRoom" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RaceRoom"] }]
+  "assets": { "directory": "../dist/site", "binding": "ASSETS", "run_worker_first": ["/room/*", "/api/*"] },
+  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "RaceRoom" }, { "name": "RANK", "class_name": "Ranking" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RaceRoom"] }, { "tag": "v2", "new_sqlite_classes": ["Ranking"] }]
 }
