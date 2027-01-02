@@ -5,7 +5,7 @@ export const CODE = /^\d{6}$/;
 const clean = s => String(s ?? '').normalize('NFC').replace(/[^\p{L}\p{N} _.-]/gu, '').trim().slice(0, 8) || '드라이버';
 const DRV = /^[A-Z]{3}$/, COMP = /^[SMHIW]$/;
 const pick = (v, a, d) => a.includes(v) ? v : d;
-const cleanOpts = o => ({ laps: pick(o?.laps, [3, 5, 10, 26, 53], 5), time: pick(o?.time, ['day', 'dusk', 'night'], 'night'), wet: pick(o?.wet, [false, true, 'var'], false), grid: pick(o?.grid, [1, 5, 11], 1), diff: pick(o?.diff, ['easy', 'normal', 'hard'], 'normal'), wear: pick(o?.wear, ['scaled', 'real'], 'scaled'), ai: pick(o?.ai, [0, 10, 22], 22) });
+const cleanOpts = o => ({ track: pick(o?.track, ['monza', 'spa', 'silverstone', 'suzuka', 'monaco'], 'monza'), laps: pick(o?.laps, [3, 5, 10, 22, 26, 27, 39, 44, 52, 53, 78], 5), time: pick(o?.time, ['day', 'dusk', 'night'], 'night'), wet: pick(o?.wet, [false, true, 'var'], false), grid: pick(o?.grid, [1, 5, 11], 1), diff: pick(o?.diff, ['easy', 'normal', 'hard'], 'normal'), wear: pick(o?.wear, ['scaled', 'real'], 'scaled'), ai: pick(o?.ai, [0, 10, 22], 22) });
 export class Room {
   constructor(code, now = Date.now) { this.code = code; this.now = now; this.ms = []; this.host = 0; this.phase = 'lobby'; this.opts = cleanOpts(); this.cfg = null; this.next = 1; }
   get size() { return this.ms.length; }

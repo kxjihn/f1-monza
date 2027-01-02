@@ -1,4 +1,4 @@
-import { mod, clamp, lerp, smooth, PIT, START_S, speedProfile } from './track.js';
+import { mod, clamp, lerp, smooth, PIT, START_S, CIRCUIT, speedProfile } from './track.js';
 import { TEAMS } from './teams.js';
 import { G, L, RHO, WETMU, muOf, wearGrip } from './simbase.js';
 import { addPhysics } from './physics.js';
@@ -10,7 +10,7 @@ import { addNet, netEntry, seeded } from './netsim.js';
 export * from './simbase.js';
 // 경기 진행: 참가 차량, 날씨, 랩과 순위. 차량별 계산은 physics, ai, crash, pit 모듈이 맡음
 export function makeSim(T, opt) {
-  const S = { T, opt, t: 0, state: 'grid', cars: [], lights: 0, order: [], events: [], pitLoss: 10, fastest: null, laps: opt.laps, wearMul: opt.wear !== 'scaled' ? 1 : opt.mode === 'free' ? 3 : 53 / Math.max(5, opt.laps) };
+  const S = { T, opt, t: 0, state: 'grid', cars: [], lights: 0, order: [], events: [], pitLoss: 10, fastest: null, laps: opt.laps, wearMul: opt.wear !== 'scaled' ? 1 : opt.mode === 'free' ? 3 : CIRCUIT.laps / Math.max(5, opt.laps) };
   S.mustStop = opt.mode === 'race' && !opt.wet && opt.laps >= 5;
   const base = opt.wet ? WETMU.I : 1.88, prof = speedProfile(T, base * .985); S.prof = prof; S.base = base; S.wet = S.rain = opt.wet ? 1 : 0; S.everWet = !!opt.wet; S.debris = [];
   S.pf = () => Math.sqrt(Math.max(muOf('I', S.wet), muOf('M', S.wet)) / base);
@@ -27,7 +27,7 @@ export function makeSim(T, opt) {
   });
   const P = S.player = S.cars.find(c => c.player);
   function place(c) { const p = T.pos(c.s, c.lat, {}); c.x = p.x; c.z = p.z; c.y = p.y; c.th = Math.atan2(-T.at(T.tx, c.s), -T.at(T.tz, c.s)); c.hint = Math.floor(c.s / T.ds) % T.N; }
-  if (opt.mode === 'free') { P.s = P.dist = 5300; P.lat = T.at(T.race, 5300); place(P); P.vx = P.v = 60; P.lap = 0; S.state = 'race'; P.gear = 5; }
+  if (opt.mode === 'free') { const f0 = T.L - 493; P.s = P.dist = f0; P.lat = T.at(T.race, f0); place(P); P.vx = P.v = 60; P.lap = 0; S.state = 'race'; P.gear = 5; }
   const wrapD = d => mod(d + T.L / 2, T.L) - T.L / 2;
   function adv(c, dt, k) { const f = clamp(1 - k * c.lat, .45, 1.6), ds = c.v * dt / f; c.dist += ds; c.s = mod(c.dist, T.L); const p = T.pos(c.s, c.lat, {}); c.x = p.x; c.z = p.z; const p2 = T.pos(c.s + 1.2, c.lat, {}), p1 = T.pos(c.s - 1.2, c.lat, {}), dl = c.v > 3 ? clamp(c.latV / c.v, -.2, .2) : 0, th = Math.atan2(-(p2.x - p1.x), -(p2.z - p1.z)) - dl, d = mod(th - c.th + Math.PI, 2 * Math.PI) - Math.PI; c.th += d * Math.min(1, dt * 16); }
   const q0 = s => s > T.L / 2 ? s - T.L : s;

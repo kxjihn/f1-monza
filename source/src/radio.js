@@ -38,7 +38,7 @@ export function makeRadio(ui, T, au) {
     if (live(a) && P.int < 1 && P.int > .1) { M.cl = (M.cl || 0) + 1; if (M.cl > 6) say('drs', `앞차 ${a.name}, ${sec(P.int)}. ${S.wet < .25 && P.dist > T.L ? 'DRS 범위예요.' : '뒤에 붙어서 슬립스트림을 써요.'}`, 2, 45); } else M.cl = 0;
     if (live(b) && b.int < .8 && b.int > .1) { M.bh = (M.bh || 0) + 1; if (M.bh > 8) say('def', `뒤차 ${iga(b.name)} ${sec(b.int)}까지 붙었어요. 안쪽을 지켜요.`, 2, 45); } else M.bh = 0;
     // 랩마다 한 번 정기 보고
-    if (P.lap > 0 && P.s > 1250 && P.s < 1700 && M.rep !== P.lap && S.laps - P.lap > 1) { M.rep = P.lap; const g = `P${P.pos}. ${live(a) ? `앞차 ${a.name}, ${sec(P.int)}. ` : ''}${live(b) ? `뒤차 ${b.name}, ${sec(b.int)}.` : ''}`; say('rep', P.lap % 2 ? g : `타이어 ${Math.round((1 - w) * 100)}% 남았어요. ${p.need && !p.now ? `${p.lap}랩에 피트인해요.` : p.need ? '' : '끝까지 갈 수 있어요.'}`, 1, 0); }
+    if (P.lap > 0 && P.s > S.T.L * .22 && P.s < S.T.L * .22 + 450 && M.rep !== P.lap && S.laps - P.lap > 1) { M.rep = P.lap; const g = `P${P.pos}. ${live(a) ? `앞차 ${a.name}, ${sec(P.int)}. ` : ''}${live(b) ? `뒤차 ${b.name}, ${sec(b.int)}.` : ''}`; say('rep', P.lap % 2 ? g : `타이어 ${Math.round((1 - w) * 100)}% 남았어요. ${p.need && !p.now ? `${p.lap}랩에 피트인해요.` : p.need ? '' : '끝까지 갈 수 있어요.'}`, 1, 0); }
   }
   return {
     get log() { return log; }, say(t, pr = 2) { if (S) say('x' + t, t, pr, 5); },

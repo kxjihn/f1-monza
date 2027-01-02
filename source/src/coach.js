@@ -1,8 +1,8 @@
+import { CIRCUITS } from './circuits.js';
 import { muOf, wearGrip, GEAR } from './sim.js';
 // 랩 델타, 코너 안내, 코너별 시간 손실. 기준은 고스트에 저장된 최고 랩(25m마다의 통과 시각)
-export const CORNERS = [
-  { n: '첫 시케인', a: 740, e: 1100, d: 1 }, { n: '로지아 시케인', a: 1960, e: 2330, d: -1 }, { n: '레스모 1', a: 2390, e: 2690, d: 1 },
-  { n: '레스모 2', a: 2735, e: 3040, d: 1 }, { n: '아스카리', a: 3770, e: 4330, d: -1 }, { n: '파라볼리카', a: 4990, e: 5475, d: 1 }];
+export let CORNERS = CIRCUITS.monza.corners;
+export const setCorners = c => { CORNERS = c; };
 const SEG = 25, clamp = (x, a, b) => x < a ? a : x > b ? b : x, sgn = (d, n = 3) => { const t = Math.abs(d).toFixed(n); return (+t ? d < 0 ? '-' : '+' : '') + t; };
 const E = h => { const d = document.createElement('div'); d.innerHTML = h.trim(); return d.firstElementChild; };
 const tAt = (b, d) => { const k = Math.floor(d / SEG), p = b[k], q = b[k + 1]; return p == null || q == null ? null : p + (q - p) * (d / SEG - k); };

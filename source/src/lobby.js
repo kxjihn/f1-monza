@@ -1,10 +1,12 @@
+import { CIRCUITS, lapChoices } from './circuits.js';
 import { TEAMS } from './teams.js';
 import { TYRES } from './car.js';
 import { makeConn } from './net.js';
+import { TOUCH } from './touch.js';
 // 친구와 함께 달리기: 방 만들기, 번호로 들어가기, 대기실, 이름표
 const E = h => { const d = document.createElement('div'); d.innerHTML = h.trim(); return d.firstElementChild; };
 const DR = TEAMS.flatMap(t => t.dr.map(d => ({ t, code: d[0], name: d[1], num: d[2] }))), dOf = c => DR.find(d => d.code === c) || DR[0];
-const OPT = [['laps', '랩 수', [[3, '3'], [5, '5'], [10, '10'], [26, '26'], [53, '53 (실제)']]], ['time', '시간', [['day', '낮'], ['dusk', '노을'], ['night', '밤']]], ['wet', '날씨', [[false, '맑음'], [true, '비'], ['var', '변화']]], ['ai', 'AI 상대', [[0, '없음'], [10, '10대'], [22, '꽉 채움']]], ['diff', 'AI 실력', [['easy', '쉬움'], ['normal', '보통'], ['hard', '어려움']]], ['grid', '출발 위치', [[1, '맨 앞'], [5, 'P5부터'], [11, 'P11부터']]], ['wear', '마모 속도', [['scaled', '랩 수에 맞춤'], ['real', '실제']]]];
+const OPT = [['track', '서킷', Object.values(CIRCUITS).map(c => [c.id, c.ko])], ['laps', '랩 수', [[3, '3'], [5, '5'], [10, '10'], [26, '26'], [53, '53 (실제)']]], ['time', '시간', [['day', '낮'], ['dusk', '노을'], ['night', '밤']]], ['wet', '날씨', [[false, '맑음'], [true, '비'], ['var', '변화']]], ['ai', 'AI 상대', [[0, '없음'], [10, '10대'], [22, '꽉 채움']]], ['diff', 'AI 실력', [['easy', '쉬움'], ['normal', '보통'], ['hard', '어려움']]], ['grid', '출발 위치', [[1, '맨 앞'], [5, 'P5부터'], [11, 'P11부터']]], ['wear', '마모 속도', [['scaled', '랩 수에 맞춤'], ['real', '실제']]]];
 const css = `#lob{position:fixed;inset:0;z-index:11;display:flex}#lob .pn{width:min(620px,100%);padding:30px 64px 28px 40px;background:linear-gradient(90deg,rgba(6,8,12,.95),rgba(6,8,12,.88) 82%,rgba(6,8,12,0));overflow:auto;display:flex;flex-direction:column}
 #lob h1{font-size:30px;font-weight:700;line-height:1.2}#lob .sub{color:var(--mut);font-size:15px;line-height:1.5;margin:8px 0 18px}#lob label{display:block;font-size:14px;color:var(--mut);margin-bottom:6px}#lob input{font:inherit;font-size:18px;font-weight:600;color:#fff;background:#151a22;border:1px solid #394150;border-radius:4px;padding:11px 14px;width:100%;user-select:text}#lob input:focus{outline:2px solid #fff;outline-offset:1px}#lob input.cd{font:700 34px/1 "Barlow Condensed",sans-serif;letter-spacing:.12em;width:190px;padding:9px 14px}
 #lob .bx{border-top:1px solid var(--ln);padding:18px 0}#lob .ln{display:flex;gap:10px;align-items:center;flex-wrap:wrap}#lob .er{color:#ff8b8b;font-size:15px;line-height:1.5;font-weight:600;margin-top:12px}#lob .er:empty{display:none}
@@ -18,7 +20,7 @@ export function makeLobby(ui, menu, H) {
   let me = { name: '', drv: 'LEC', comp: 'M' }, err = '', shown = false, busy = false, copied = 0; try { Object.assign(me, JSON.parse(localStorage.getItem('f1me') || '{}')); } catch { } const keep = () => { try { localStorage.setItem('f1me', JSON.stringify(me)); } catch { } };
   const link = new URLSearchParams(location.search).get('room'), pre = /^\d{6}$/.test(link || '') ? link : '';
   const C = makeConn({
-    room(r, id) { busy = false; err = ''; const m = r.ms.find(a => a.id === id); if (m) { const ch = m.drv !== me.drv; me.drv = m.drv; me.comp = m.comp; if (ch && !H.racing()) H.preview(); } H.room(r, id); draw(); },
+    room(r, id) { busy = false; err = ''; const m = r.ms.find(a => a.id === id); if (m) { const tr = r.opts.track, ch = m.drv !== me.drv || tr !== me.track; me.track = tr; me.drv = m.drv; me.comp = m.comp; if (ch && !H.racing()) H.preview(); } H.room(r, id); draw(); },
     start(cfg) { show(false); H.start(cfg); }, data: b => H.data(b), link() { note(); }, end(m, was) { busy = false; err = m; H.ended(was); if (was || shown) show(true); }
   });
   function note() { const t = C.room && !C.up ? '연결이 끊겨 다시 연결하는 중이에요' : ''; st.textContent = t; st.classList.toggle('hide', !t); }
@@ -32,7 +34,7 @@ export function makeLobby(ui, menu, H) {
     const n = E('<div class="bx"><label for="ln">내 이름 (8자까지)</label><input id="ln" maxlength="8" autocomplete="off" spellcheck="false"></div>'), ni = n.querySelector('input'); ni.value = me.name; ni.oninput = () => { me.name = ni.value; keep(); };
     const go = o => { me.name = ni.value.trim(); keep(); if (!me.name) { err = '이름을 먼저 적어 주세요.'; draw(); return pn.querySelector('#ln').focus(); } busy = true; err = ''; draw(); C.join({ name: me.name, drv: me.drv, alt: DR.map(d => d.code), ...o }); };
     const j = E('<div class="bx"><label for="lc">방 번호 6자리</label><div class="ln"><input id="lc" class="cd" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="000000"></div></div>'), ci = j.querySelector('input'); ci.value = entry.code ?? pre; ci.oninput = () => { ci.value = entry.code = ci.value.replace(/\D/g, ''); jb.disabled = busy || ci.value.length !== 6; }; const join = () => ci.value.length === 6 && !busy && go({ code: ci.value }), jb = btn('들어가기', 'go', join, busy || ci.value.length !== 6); ci.onkeydown = e => { if (e.key === 'Enter') join(); }; j.querySelector('.ln').append(jb);
-    const m = E('<div class="bx"><div class="ln"></div></div>'); m.firstChild.append(btn(busy ? '연결하는 중' : '새 방 만들기', 'gh', () => go({ make: true }), busy)); const e = E('<p class="er" role="alert"></p>'); e.textContent = err; const b = E('<div class="act"></div>'); b.append(btn('메인 메뉴로', 'gh', () => { show(false); err = ''; menu.show(true); })); pn.append(n, j, m, e, b);
+    const m = E('<div class="bx"><div class="ln"></div></div>'); m.firstChild.append(btn(busy ? '연결하는 중' : '새 방 만들기', 'gh', () => go({ make: true }), busy)); const e = E('<p class="er" role="alert"></p>'); e.textContent = err; const b = E('<div class="act"></div>'); b.append(btn('메인 메뉴로', 'gh', () => { show(false); err = ''; H.preview(); menu.show(true); })); pn.append(n, j, m, e, b);
   }
   function room(r) {
     const mine = r.ms.find(m => m.id === C.me), host = C.host, race = r.phase === 'race', hostN = r.ms.find(m => m.id === r.host)?.name || ''; if (!mine) return;
@@ -44,8 +46,8 @@ export function makeLobby(ui, menu, H) {
       const op = (k, l, os, v, f) => { const w = E(`<div class="op" role="group" aria-label="${l}"></div>`); for (const [x, t] of os) { const b = btn(t, x === v ? 'on' : '', () => f(x)); b.setAttribute('aria-pressed', x === v); w.append(b); } row(l, w); };
       op('comp', '내 타이어', (r.opts.wet === true ? ['I', 'W'] : ['S', 'M', 'H', 'I', 'W']).map(k => [k, `<i style="background:${TYRES[k].c}"></i>${TYRES[k].ko}`]), r.opts.wet === true && 'SMH'.includes(mine.comp) ? 'I' : mine.comp, v => { me.comp = v; C.send({ t: 'me', comp: v }); });
       pn.append(H.aids());
-      for (const [k, l, os] of OPT) { if ((k === 'diff' || k === 'grid') && !r.opts.ai) continue; if (host) op(k, l, os, r.opts[k], v => C.send({ t: 'opts', o: { ...r.opts, [k]: v } })); else row(l, E(`<div class="rd">${os.find(o => o[0] === r.opts[k])?.[1] ?? ''}</div>`)); }
-      pn.append(E(`<p class="nt">${host ? '레이스 설정은 방장만 바꿀 수 있어요. ' : `레이스 설정은 방장 ${''}<b></b>님이 정해요. `}주행 보조는 각자 골라요. 레이스 중에도 Esc를 눌러 바꿀 수 있어요.</p>`)); if (!host) pn.lastChild.querySelector('b').textContent = hostN;
+      for (let [k, l, os] of OPT) { if ((k === 'diff' || k === 'grid') && !r.opts.ai) continue; const tr = r.opts.track || 'monza'; if (k === 'laps') os = lapChoices(tr).map((n, i) => [n, i === 4 ? `${n} (실제)` : `${n}`]); if (host) op(k, l, os, r.opts[k], v => C.send({ t: 'opts', o: { ...r.opts, [k]: v, ...(k === 'track' && !lapChoices(v).includes(r.opts.laps) ? { laps: 5 } : {}) } })); else row(l, E(`<div class="rd">${os.find(o => o[0] === r.opts[k])?.[1] ?? ''}</div>`)); }
+      pn.append(E(`<p class="nt">${host ? '레이스 설정은 방장만 바꿀 수 있어요. ' : `레이스 설정은 방장 ${''}<b></b>님이 정해요. `}주행 보조는 각자 골라요. 레이스 중에도 ${TOUCH ? '일시정지 버튼을' : 'Esc를'} 눌러 바꿀 수 있어요.</p>`)); if (!host) pn.lastChild.querySelector('b').textContent = hostN;
     } else pn.append(E(`<p class="nt">지금 레이스가 진행 중이에요. 끝나면 다음 레이스부터 함께 달릴 수 있어요.</p>`));
     const e = E('<p class="er" role="alert"></p>'); e.textContent = err; pn.append(e); const a = E('<div class="act"></div>'), g = r.ms.filter(m => m.id !== r.host && m.on), rd = g.filter(m => m.ready).length;
     if (!race) a.append(host ? btn(g.length ? `레이스 시작 (${rd}/${g.length}명 준비)` : '레이스 시작', 'go', () => C.send({ t: 'start' })) : btn(mine.ready ? '준비 취소' : '준비 완료', mine.ready ? 'gh' : 'go', () => C.send({ t: 'me', ready: !mine.ready }))); else if (host && !mine.race) a.append(btn('레이스 끝내기', 'gh', () => C.send({ t: 'lobby' }))); a.append(btn('방 나가기', 'gh', () => { C.leave(); show(true); })); pn.append(a);

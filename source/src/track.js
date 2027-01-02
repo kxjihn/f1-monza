@@ -1,12 +1,13 @@
-import data from './monza.json';
+import { CIRCUITS } from './circuits.js';
 export const DS = 2;
-export const START_S = 309;   // 출발선은 계측선보다 약 309m 앞 (실제 레이스 거리 306.72km = 53랩 - 0.309km)
-export const PIT = { in: 5478, limIn: 5735, limOut: 470, out: 660, lane: 17, box: 21.2, wall: 8.6, garage: 26 };
+// 지금 서킷. setCircuit()을 부른 뒤 buildTrack()을 다시 해야 함
+export let CIRCUIT = CIRCUITS.monza, START_S = CIRCUIT.startS, PIT = CIRCUIT.pit;
+let dem = CIRCUIT.data.dem;
+export function setCircuit(id) { CIRCUIT = CIRCUITS[id] || CIRCUITS.monza; START_S = CIRCUIT.startS; PIT = CIRCUIT.pit; dem = CIRCUIT.data.dem; }
 export const mod = (a, n) => ((a % n) + n) % n;
 export const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-const dem = data.dem;
 // 고도: 위성 고도 데이터(약 9m 해상도)를 평활화한 격자. 도로와 지면이 같은 함수를 씀
 export function height(x, z) {
   const u = clamp((x - dem.x0) / dem.step, 0, dem.nx - 1.001), v = clamp((-z - dem.y0) / dem.step, 0, dem.ny - 1.001);
@@ -45,6 +46,7 @@ function gauss(a, sig) {
   return Float32Array.from({ length: N }, (_, i) => { let s = 0; for (let k = -r; k <= r; k++) s += w[k + r] * a[mod(i + k, N)]; return s / S; });
 }
 export function buildTrack() {
+  const C = CIRCUIT, data = C.data;
   const { pts, L, N } = resampleClosed(data.center, DS);
   const F = () => new Float32Array(N), T = { L, N, ds: L / N, x: F(), z: F(), y: F(), tx: F(), tz: F(), rx: F(), rz: F(), k: F(), wr: F(), wl: F(), race: F(), rk: F(), dl: F(), dr: F() };
   const xs = gauss(pts.map(p => p[0]), 1.5), zs = gauss(pts.map(p => p[1]), 1.5), nr = data.wr.length;
@@ -75,13 +77,13 @@ export function buildTrack() {
   }
   T.rk = gauss(T.rk, 2);
   // 런오프: [s0, s1, 왼쪽폭, 오른쪽폭, 재질]
-  T.zones = [
-    [770, 905, 24, 26, 'a'], [900, 1015, 34, 30, 'a'], [1230, 1820, 26, 9, 'g'], [2010, 2235, 30, 30, 'a'], [2470, 2650, 30, 11, 'g'],
-    [2825, 2950, 30, 11, 'g'], [3800, 4000, 22, 32, 'a'], [3990, 4230, 34, 26, 'g'], [5010, 5440, 42, 10, 'g']];
-  const bl = F().fill(10.5), br = F().fill(10.5);
+  T.zones = C.zones;
+  const bl = F().fill(C.run), br = F().fill(C.run);
   for (const [a, b, l, r] of T.zones) for (let i = 0; i < N; i++) { const s = i * T.ds; if (s >= a && s <= b) { bl[i] = Math.max(bl[i], l); br[i] = Math.max(br[i], r); } }
   T.dl = gauss(bl, 9); T.dr = gauss(br, 9);
-  for (let i = 0; i < N; i++) { const s = i * T.ds, q = s > L / 2 ? s - L : s; const w = smooth(-290, -250, q) * (1 - smooth(560, 640, q)); T.dr[i] = lerp(T.dr[i], PIT.wall, w); T.dl[i] = Math.max(T.dl[i], T.wl[i] + 2.6); T.dr[i] = Math.max(T.dr[i], T.wr[i] + 2.2); }
+  for (let i = 0; i < N; i++) { const s = i * T.ds, q = s > L / 2 ? s - L : s; const w = smooth(PIT.in + 25, PIT.in + 65, q) * (1 - smooth(PIT.out - 100, PIT.out - 20, q)); T.dr[i] = lerp(T.dr[i], PIT.wall, w); T.dl[i] = Math.max(T.dl[i], T.wl[i] + C.margin + .4); T.dr[i] = Math.max(T.dr[i], T.wr[i] + C.margin); }
+  // 입체 교차(스즈카): 위로 지나가는 구간을 들어 올림
+  T.lift = F(); if (C.bridge) for (let i = 0; i < N; i++) { const d = Math.abs(mod(i * T.ds - C.bridge + L / 2, L) - L / 2); T.lift[i] = 6.5 * (1 - smooth(30, 240, d)); T.y[i] += T.lift[i]; }
   // 거리장 격자
   const m = 130, cs = 3; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
   for (let i = 0; i < N; i++) { x0 = Math.min(x0, xs[i]); x1 = Math.max(x1, xs[i]); z0 = Math.min(z0, zs[i]); z1 = Math.max(z1, zs[i]); }
@@ -99,8 +101,8 @@ export function buildTrack() {
     o.i = bi; o.s = mod(bi * T.ds + al, L); o.lat = (x - xs[bi]) * T.rx[bi] + (z - zs[bi]) * T.rz[bi]; return o;
   };
   T.at = (arr, s) => { const u = mod(s, L) / T.ds, i = Math.floor(u) % N, j = (i + 1) % N, t = u - Math.floor(u); return arr[i] + (arr[j] - arr[i]) * t; };
-  T.pos = (s, lat, o) => { o.x = T.at(T.x, s) + T.at(T.rx, s) * lat; o.z = T.at(T.z, s) + T.at(T.rz, s) * lat; o.y = height(o.x, o.z); return o; };
-  T.pitLat = s => { const q = s > L / 2 ? s - L : s, i = PIT.in - L; const e = T.at(T.wr, s) - 1.6; return lerp(e, PIT.lane, smooth(i + 10, i + 215, q) * (1 - smooth(PIT.out - 170, PIT.out, q))); };
+  T.pos = (s, lat, o) => { o.x = T.at(T.x, s) + T.at(T.rx, s) * lat; o.z = T.at(T.z, s) + T.at(T.rz, s) * lat; o.y = height(o.x, o.z) + T.at(T.lift, s); return o; };
+  T.pitLat = s => { const q = s > L / 2 ? s - L : s, i = PIT.in; const e = T.at(T.wr, s) - 1.6; return lerp(e, PIT.lane, smooth(i + 10, i + 10 + PIT.e, q) * (1 - smooth(PIT.out - PIT.x, PIT.out, q))); };
   T.surface = (loc) => { const { i, lat } = loc, w = lat > 0 ? T.wr[i] : T.wl[i], e = Math.abs(lat) - w; if (e < 0) return 0; if (e < 1.35 && T.kerb(i, lat)) return 1; const s = i * T.ds; for (const zn of T.zones) if (s >= zn[0] && s <= zn[1] && (lat < 0 ? zn[2] : zn[3]) > 15) { if (zn[4] === 'a') return e < 1.5 ? 2 : 4; return e < 3.5 ? 2 : 3; } return 2; };
   const ka = gauss(T.k.map(Math.abs), 5); T.kerb = i => ka[mod(i, N)] > .0035;
   return T;

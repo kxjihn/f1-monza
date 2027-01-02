@@ -52,6 +52,7 @@ export function addCrash(X) {
   }
   function contacts() {
     const n = S.cars.length; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+      if (Math.abs(T.at(T.lift, S.cars[i].s) - T.at(T.lift, S.cars[j].s)) > 2.5) continue; // 다리 위와 아래
       const a = S.cars[i], b = S.cars[j], dx = b.x - a.x, dz = b.z - a.z; if (dx * dx + dz * dz > 34 || a.pit || b.pit || a.gone || b.gone || (a.rm && b.rm) || a.nc || b.nc || Math.abs(a.yo - b.yo) > .75) continue;
       // 방향 상자(OBB) 분리축 검사
       const A = [[Math.cos(a.th), -Math.sin(a.th)], [-Math.sin(a.th), -Math.cos(a.th)]], B2 = [[Math.cos(b.th), -Math.sin(b.th)], [-Math.sin(b.th), -Math.cos(b.th)]];       let pen = 1e9, nx = 0, nz = 0; // 튕김과 손상은 차 전체 상자로 계산 (검증된 균형 유지), 어느 타이어가 맞았는지는 부품별 상자로 따로 봄

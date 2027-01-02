@@ -4,7 +4,7 @@
 Formula 1, FIA, 각 팀·서킷과 관계가 없으며 해당 이름과 상표는 각 권리자의 것입니다.
 
 ## 조작
-게임 안 안내를 따라 주세요. 친구와 함께 달리기: 새 방을 만들고 6자리 번호를 알려 주면 친구가 그 번호로 들어옵니다. Cloudflare Worker 주소에서는 방 서버를 쓰고, 서버가 없는 곳에서는 브라우저 직접 연결(PeerJS)을 시도합니다. 직접 연결은 네트워크에 따라 실패할 수 있습니다.
+PC는 키보드, 휴대폰·태블릿은 화면 버튼으로 조작합니다(가로 화면). 휴대폰 메뉴에서 조향을 버튼·밀기·기울기 중에서 고르고 자동 가속을 켤 수 있습니다. 친구와 함께 달리기: 새 방을 만들고 6자리 번호를 알려 주면 친구가 그 번호로 들어옵니다. Cloudflare Worker 주소에서는 방 서버를 쓰고, 서버가 없는 곳에서는 브라우저 직접 연결(PeerJS)을 시도합니다. 직접 연결은 네트워크에 따라 실패할 수 있습니다.
 
 Cloudflare 빌드 설정: Root directory `source`, Build `npm run build:site`, Deploy `npx wrangler deploy -c server/wrangler.jsonc`
 

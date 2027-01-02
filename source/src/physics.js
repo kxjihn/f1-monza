@@ -63,7 +63,7 @@ export function addPhysics(X) {
     // 제동: 접지력에 맞춘 페달 힘. ABS가 항상 켜져 있어 바퀴가 잠기지 않음
     const steer = c.steer, cs = Math.cos(steer), sn = Math.sin(steer), peak1 = [peak, peak, peak * PR, peak * PR], h = dt / SUB, lim0 = mu0 * sm * (m * G + DF);
     const absT = 1, Tb = c.brk * lim0 * aid.brk * R, bias = aid.bias + (pro ? 0 : .12 * smooth(.05, .16, Math.abs(beta0)));
-    const grade = opt.flat ? 0 : (height(c.x - s0 * 4, c.z - c0 * 4) - height(c.x + s0 * 4, c.z + c0 * 4)) / 8, eb = c.thr < .05 ? Math.min(1100, v * 40) * R : 0;
+    const grade = opt.flat ? 0 : (height(c.x - s0 * 4, c.z - c0 * 4) - height(c.x + s0 * 4, c.z + c0 * 4)) / 8 + (T.at(T.lift, c.s + 4) - T.at(T.lift, c.s - 4)) / 8, eb = c.thr < .05 ? Math.min(1100, v * 40) * R : 0;
     let Fx = 0, Fy = 0, sAx = 0, sAy = 0, tcs = 0;
     for (let n = 0; n < SUB; n++) {
       // 서스펜션: 차체의 상하, 롤, 피치 움직임이 바퀴별 하중을 만듦 (하중 이동이 여기서 생김)

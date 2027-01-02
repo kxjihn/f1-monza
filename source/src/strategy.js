@@ -1,5 +1,6 @@
 // 피트 전략: 예상 손실 시간, 합류 순위, 권장 타이어 계산과 화면. N으로 다음 타이어 선택
 import { TYRES } from './car.js';
+import { tt } from './touch.js';
 const REL = { S: 1.75, M: 1.08, H: .74 }, CS = ['S', 'M', 'H', 'I', 'W'], slick = c => c in REL, mx = a => Math.max(...a);
 const el = S => S.t - (S.t0 || S.t);
 export const lossOf = S => (S.pitLoss ?? 10) + (S.player.dmg > .12 || S.player.fwOff ? S.pitFix ?? 2.8 : 0);
@@ -39,7 +40,7 @@ export function makeStrategy(ui) {
       if (now - last < 200 && now >= last) return; last = now; const p = plan(S); if (!P.pit && !P.pitReq && !picked) P.nextComp = p.rec; const nc = P.nextComp || p.rec, box = P.pitReq || P.pit; h.className = box ? 'box' : p.now ? 'now' : '';
       const warn = nc === p.rec ? '' : slick(nc) && p.wet ? `젖은 노면에는 ${TYRES.I.ko}이 나아요` : !slick(nc) && !p.wet && !(p.eta < 40) ? '마른 노면에서는 빨리 닳아요' : p.must && P.used.includes(nc) ? '다른 종류로 바꿔야 해요' : '';
       const msg = P.pit ? `${TYRES[P.pit.sw ? P.comp : nc].ko}${P.pit.sw ? ' 장착' : ' 준비'}` : !p.can ? '남은 랩이 없어 피트인하지 않아요' : warn && box ? warn : box ? '이번 랩 피트인. P로 취소' : p.now ? `지금 피트인하세요. ${warn || 'P로 예약'}` : warn || (!p.race ? 'P로 피트인 예약' : p.need ? `${p.lap}랩에 피트인 권장` : '이 타이어로 끝까지 갈 수 있어요');
-      const v = `<div class="h"><span>피트 전략</span><small><kbd>N</kbd>타이어 선택</small></div><div class="c n">${CS.map((c, i) => `<span class="${c === nc ? 'on' : ''} ${c === p.rec && p.can ? 'rec' : ''}"><i style="border-color:${TYRES[c].c}"></i>${i + 1} ${c}</span>`).join('')}</div><dl><dt>${TYRES[nc].ko}</dt><dd>${nc === p.rec && p.can ? '권장' : ''}</dd><dt>예상 손실</dt><dd class="n"><b>${p.loss.toFixed(1)}초</b></dd>${p.race && p.can && !P.pit ? `<dt>합류 예상</dt><dd class="n"><b>P${p.pos}</b>${p.ahead ? ` ${p.ahead.code} 뒤 ${p.ga.toFixed(1)}초` : ''}</dd>` : ''}</dl><p>${msg}</p>`; if (v !== html) h.innerHTML = html = v;
+      const v = `<div class="h"><span>피트 전략</span><small><kbd>N</kbd>타이어 선택</small></div><div class="c n">${CS.map((c, i) => `<span class="${c === nc ? 'on' : ''} ${c === p.rec && p.can ? 'rec' : ''}"><i style="border-color:${TYRES[c].c}"></i>${i + 1} ${c}</span>`).join('')}</div><dl><dt>${TYRES[nc].ko}</dt><dd>${nc === p.rec && p.can ? '권장' : ''}</dd><dt>예상 손실</dt><dd class="n"><b>${p.loss.toFixed(1)}초</b></dd>${p.race && p.can && !P.pit ? `<dt>합류 예상</dt><dd class="n"><b>P${p.pos}</b>${p.ahead ? ` ${p.ahead.code} 뒤 ${p.ga.toFixed(1)}초` : ''}</dd>` : ''}</dl><p>${tt(msg)}</p>`; if (v !== html) h.innerHTML = html = v;
     }
   };
 }

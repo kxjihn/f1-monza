@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { CIRCUIT } from './track.js';
 // 고스트 랩: 가장 빠른 랩의 위치를 저장했다가 반투명 차로 다시 달리게 함
 export function makeGhost(scene, makeCar) {
   let car = null, rec = null, best = null, key = '', idx = 0, live = false, S = null, fin = null, pd = 0, pt = 0; const seg = 25;
@@ -6,11 +7,12 @@ export function makeGhost(scene, makeCar) {
   const make = team => { const m = makeCar(team, 0, { hi: false }); m.root.traverse(o => { if (o.isMesh) { o.material = mat; o.castShadow = false; o.layers.set(0); o.renderOrder = 5; } if (o.isLight) o.visible = false; }); m.light(false); m.bl.visible = false; m.wheels.forEach(w => w.glow.visible = false); m.root.visible = false; scene.add(m.root); return m; };
   const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } } };
   const weather = () => S.wet > .3 ? 'wet' : 'dry';
+  const gkey = () => `f1ghost_${CIRCUIT.id === 'monza' ? 'monza3' : CIRCUIT.id + '1'}_${weather()}`;
   const G = {
-    start(sim) { S = sim; key = 'f1ghost_monza3_' + weather(); best = store.get(key); rec = fin = null; live = false; if (car) car.root.visible = false; },
+    start(sim) { S = sim; key = gkey(); best = store.get(key); rec = fin = null; live = false; if (car) car.root.visible = false; },
     has: () => !!best, time: () => best?.t || 0,
     ref: () => live ? best : null, current: () => rec, final: () => fin, // 코너 분석용: 기준 랩, 기록 중인 랩, 직전 랩의 최종 차이
-    begin() { pd = pt = 0; rec = { w: weather(), p: [], b: [] }; idx = 0; live = !!best; const k = 'f1ghost_monza3_' + weather(); if (k !== key) { key = k; best = store.get(k); live = !!best; } },
+    begin() { pd = pt = 0; rec = { w: weather(), p: [], b: [] }; idx = 0; live = !!best; const k = gkey(); if (k !== key) { key = k; best = store.get(k); live = !!best; } },
     lap(t, inv) { const r = rec; rec = null; fin = r && !inv && !r.bad && live && best ? { d: t - best.t, lap: S.player.lap } : null; if (!r || inv || r.bad || r.p.length < 100 || r.w !== weather() || best && best.t <= t) return false; best = { t, p: r.p, b: r.b, v: 2 }; store.set(key, best); return true; },
     delta(P) { if (!best || !live || P.pit || P.lapT < 1) return null; const d = P.dist - P.lap * S.T.L, k = Math.floor(d / seg), a = best.b[k], b = best.b[k + 1]; if (a == null || b == null) return null; return P.lapT - (a + (b - a) * (d / seg - k)); },
     update(sim, O, run, height) {
